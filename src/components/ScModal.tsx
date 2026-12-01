@@ -503,8 +503,14 @@ function CompareTab({ r, just, setJust, suggested }: { r: RequestDTO; just: stri
         </div>
         {!locked && !cmp.selectedIsRecommended && <button className="btn sm" style={{ alignSelf: "flex-end" }} onClick={() => choose({ mode: "auto" })}>Voltar à recomendação</button>}
         <div style={{ marginLeft: "auto", flex: "0 0 auto", alignSelf: "flex-end" }}>
+          <button className="btn sm" style={{ marginRight: 8 }} onClick={() => window.print()}>Imprimir</button>
           <button className="btn sm" onClick={() => download(`/api/requests/${r.id}/export?kind=xlsx`)}>Baixar comparativo (.xlsx)</button>
         </div>
+      </div>
+
+      <div className="print-only" style={{ marginBottom: 10 }}>
+        <b style={{ fontSize: 15 }}>Mapa comparativo — SC {r.sapNumber} · {r.title}</b>
+        <div className="mut sm12">Solicitante: {r.requester || "—"} · Setor: {r.sector || "—"} · Tipo: {r.type} · Data da solicitação: {dateBR(r.requestDate)} · Comprador: {st.settings.buyerName}</div>
       </div>
 
       <div className="wrap">
@@ -572,6 +578,7 @@ function CompareTab({ r, just, setJust, suggested }: { r: RequestDTO; just: stri
         <>
           <label>Justificativa para o SAP {r.justification ? "" : "(gerada automaticamente — edite se quiser)"}</label>
           <textarea rows={9} value={just} disabled={locked} onChange={(e) => setJust(e.target.value)} />
+          <div className="print-only"><b>Justificativa de compra</b><div style={{ whiteSpace: "pre-wrap", fontSize: 12, marginTop: 4 }}>{just}</div></div>
           <div className="row" style={{ marginTop: 6, justifyContent: "flex-start" }}>
             <button className="btn sm" onClick={() => copy(just, toast, "Justificativa copiada")}>Copiar texto</button>
             {!locked && just !== suggested && <button className="btn sm" onClick={() => setJust(suggested)}>Restaurar sugerida</button>}

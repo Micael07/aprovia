@@ -123,4 +123,16 @@ td input{width:104px;padding:5px 8px}
 .hd{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-bottom:14px}
 td input[type=number]{width:104px}
 .row.top{align-items:flex-start}
-@media print{aside,.menu,header.top .btn,.noprint{display:none!important}main{padding:0}}
+@media print{
+@page{size:A4 landscape;margin:12mm}
+body{background:#fff!important}
+aside,.menu,header.top .btn,.noprint{display:none!important}main{padding:0}
+body:has(.ov) aside,body:has(.ov) main,body:has(.ov) .toast{display:none!important}
+.ov{position:static!important;background:none!important;padding:0!important;display:block!important}
+.mod{width:100%!important;max-height:none!important;overflow:visible!important;border:0!important;padding:0!important;box-shadow:none!important}
+.mod .tabs,.mod .steps,.mod button,.mod .btn,.mod input,.mod textarea,.mod select,.mod label,.mod .notice{display:none!important}
+.mod .wrap{overflow:visible!important}
+.mod table{font-size:11px}
+.print-only{display:block!important}
+}
+.print-only{display:none}

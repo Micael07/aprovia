@@ -145,7 +145,7 @@ function todosOf(R: RequestDTO[], today: string): Todo[] {
     const answered = r.quotations.filter(isResponded).length;
     const done = r.quotations.filter((q) => q.respondedAt || q.declinedAt).length;
     const base = { r };
-    if (r.stage === 0) out.push({ ...base, tone: "b", text: "Nova do SAP — complete os itens", sub: "Cole os itens da solicitação", tab: "it", w: 4 });
+    if (r.stage === 0) out.push({ ...base, tone: "b", text: "Nova solicitação — complete os itens", sub: "Cole os itens da solicitação", tab: "it", w: 4 });
     else if (r.stage === 1) out.push({ ...base, tone: "b", text: "Itens prontos — escolha os fornecedores e envie a cotação", sub: `${r.items.length} itens`, tab: "cot", w: 4 });
     else if (r.stage === 2) {
       const left = r.quotations.length - done;
@@ -175,7 +175,7 @@ function Painel() {
   return (
     <>
       <div className="grid kpis">
-        <K l="Novas do SAP" v={cnt((r) => r.stage === 0)} />
+        <K l="Novas solicitações" v={cnt((r) => r.stage === 0)} />
         <K l="Em cotação" v={cnt((r) => r.stage >= 1 && r.stage <= 3)} />
         <K l="Aguardando aprovação" v={cnt((r) => r.stage === 4)} />
         <K l="Adiantamentos pendentes" v={cnt((r) => r.advanceRequired && r.stage >= 4 && r.stage <= 5)} />
