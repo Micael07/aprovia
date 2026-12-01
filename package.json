@@ -1,0 +1,35 @@
+{
+  "name": "aprovia",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.mts",
+    "db:push": "drizzle-kit push --force",
+    "db:seed": "tsx scripts/seed-demo.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.2",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.1",
+    "next": "^16.4.6",
+    "nodemailer": "^10.6.2",
+    "pg": "8.20.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.15",
+    "@types/pg": "8.18.0",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "dotenv": "17.3.1",
+    "drizzle-kit": "0.31.10",
+    "smtp-server": "^3.13.0",
+    "tsx": "^4.19.0",
+    "typescript": "5.9.3"
+  }
+}
