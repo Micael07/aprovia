@@ -5,11 +5,14 @@ import { sapConfigured } from "@/server/config";
 import { parseRequestRefs } from "@/lib/parse-items";
 import { loadRequests } from "@/server/data";
 import ExcelJS from "exceljs";
+import { parseScSheet } from "@/lib/parse-sheet";
 
 // Importa números de SC: texto colado, planilha (.xlsx) ou leitura direta no SAP.
 export const POST = handle(async (req: Request) => {
   let text = "";
   let useSap = true;
+  let sheetEntries: NewRequestInput[] = [];
+  let sheetWarnings: string[] = [];
   const ct = req.headers.get("content-type") || "";
   if (ct.includes("multipart/form-data")) {
     const form = await req.formData();
@@ -19,7 +22,22 @@ export const POST = handle(async (req: Request) => {
       const wb = new ExcelJS.Workbook();
       await wb.xlsx.load(Buffer.from(await f.arrayBuffer()) as unknown as ExcelJS.Buffer);
       const lines: string[] = [];
-      wb.worksheets[0]?.eachRow((row) => {
+      const cellStr = (v: unknown): string => {
+        if (v == null) return "";
+        if (v instanceof Date) return v.toISOString().slice(0, 10);
+        if (typeof v === "object") {
+          const o = v as { text?: unknown; result?: unknown };
+          return cellStr(o.text ?? o.result ?? "");
+        }
+        return String(v);
+      };
+      const all: string[][] = [];
+      wb.worksheets[0]?.eachRow({ includeEmpty: false }, (row) => all.push((row.values as unknown[]).slice(1).map(cellStr)));
+      const sheet = parseScSheet(all);
+      if (sheet) {
+        sheetEntries = sheet.requests.map((q) => ({ sapNumber: q.sapNumber, title: q.title, requestDate: q.requestDate, requester: q.requester, sector: q.sector, type: q.type || undefined, items: q.items }));
+        sheetWarnings = sheet.warnings;
+      } else wb.worksheets[0]?.eachRow((row) => {
         const vals = (row.values as unknown[]).slice(1).map((v) => (v == null ? "" : typeof v === "object" ? String((v as { text?: string; result?: unknown }).text ?? (v as { result?: unknown }).result ?? "") : String(v)));
         // número da SC = primeira célula com 4+ dígitos; título = próxima célula de texto
         const i = vals.findIndex((v) => /^\d{4,}$/.test(v.trim()));
@@ -33,10 +51,10 @@ export const POST = handle(async (req: Request) => {
     text = b.text ?? "";
     useSap = b.useSap !== false;
   }
-  const refs = parseRequestRefs(text);
-  if (!refs.length) throw new HttpError(400, "Não encontrei nenhum número de solicitação.");
+  const refs = parseRequestRefs(text).filter((r) => !sheetEntries.some((e) => e.sapNumber === r.sapNumber));
+  if (!refs.length && !sheetEntries.length) throw new HttpError(400, "Não encontrei nenhum número de solicitação.");
 
-  const entries: NewRequestInput[] = refs.map((r) => ({ sapNumber: r.sapNumber, title: r.title }));
+  const entries: NewRequestInput[] = [...sheetEntries, ...refs.map((r) => ({ sapNumber: r.sapNumber, title: r.title }))];
   let sapMissing: string[] = [];
   let sapError = "";
   if (useSap && sapConfigured()) {
@@ -62,5 +80,5 @@ export const POST = handle(async (req: Request) => {
   }
   const r = await createRequests(entries);
   const full = await Promise.all(r.created.map((c) => loadRequests(c.id).then((x) => x[0])));
-  return { ...r, sapMissing, sapError, withItems: full.filter((x) => x?.items.length).length };
+  return { ...r, sheetWarnings, fromSheet: sheetEntries.length, sapMissing, sapError, withItems: full.filter((x) => x?.items.length).length };
 });

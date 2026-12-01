@@ -96,7 +96,7 @@ export default function App() {
             <button className="btn menu" onClick={() => setMenu((m) => !m)} aria-label="Abrir menu">☰</button>
             <div><h1>{n[1]}</h1><p className="sub">{n[2]}</p></div>
           </div>
-          <button className="btn p" onClick={() => setImp(true)}>Importar do SAP</button>
+          <button className="btn p" onClick={() => setImp(true)}>Importar planilha</button>
         </header>
         {err && <div className="notice w">Sem conexão com o servidor ({err}). Tentando de novo…</div>}
         <div>{cur === "pnl" && <Painel />}{cur === "sol" && <Kanban />}{cur === "cot" && <Cotacoes />}{cur === "cmp" && <Comparativos />}{cur === "apr" && <Aprovacoes />}{cur === "adi" && <Adiantamentos />}{cur === "arq" && <Arquivo />}{cur === "for" && <Fornecedores />}{cur === "doc" && <Documentos />}{cur === "rel" && <Relatorios />}{cur === "cfg" && <Config />}</div>
@@ -195,7 +195,7 @@ function Painel() {
               <Tag stage={t.r.stage} />
             </div>
           ))}
-          {!todos.length && <div className="empty">Nada pendente. Use “Importar do SAP” para trazer as solicitações de ontem.</div>}
+          {!todos.length && <div className="empty">Nada pendente. Use “Importar planilha” para trazer as solicitações de ontem.</div>}
         </div>
         <div className="card">
           <h3>Atividade recente</h3>
@@ -316,20 +316,20 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
     fd.set("text", text);
     fd.set("useSap", String(useSap));
     if (file) fd.set("file", file);
-    const r = await run(() => api<{ created: unknown[]; skipped: string[]; withItems: number; sapError: string; sapMissing: string[] }>("/api/requests", { method: "POST", body: fd }));
+    const r = await run(() => api<{ created: unknown[]; skipped: string[]; withItems: number; sapError: string; sapMissing: string[]; sheetWarnings: string[] }>("/api/requests", { method: "POST", body: fd }));
     setBusy(false);
     if (!r) return;
     await reload();
-    toast(`${r.created.length} importada(s)${r.skipped.length ? ` · ${r.skipped.length} já existiam` : ""}${r.withItems ? ` · ${r.withItems} com itens do SAP` : ""}${r.sapError ? ` · SAP: ${r.sapError}` : ""}`);
+    toast(`${r.created.length} importada(s)${r.skipped.length ? ` · ${r.skipped.length} já existiam` : ""}${r.withItems ? ` · ${r.withItems} com itens do SAP` : ""}${r.sapError ? ` · SAP: ${r.sapError}` : ""}${r.sheetWarnings?.length ? ` · ${r.sheetWarnings.length} linha(s) ignorada(s)` : ""}`);
     onClose();
     go("pnl");
   }
   return (
     <Modal onClose={onClose}>
-      <h2>Importar do SAP</h2>
-      <p className="sub">Cole os números das solicitações (uma por linha, ex.: “40851 - Materiais de Expediente”) ou envie a planilha que você recebe.</p>
+      <h2>Importar solicitações</h2>
+      <p className="sub">Envie a planilha com uma linha por item (colunas: SC, data, item, quantidade e unidade de medida) e o app monta cada solicitação com os itens. Ou cole só os números das SCs, um por linha.</p>
       <textarea rows={7} value={text} onChange={(e) => setText(e.target.value)} placeholder={"40860 - Peças\n40861 - Serv. Elétrico\n40862"} />
-      <label>Ou envie a planilha (.xlsx)</label>
+      <label>Planilha (.xlsx)</label>
       <input type="file" accept=".xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       {st.integrations.sap.configured ? (
         <label style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--tx)" }}><input type="checkbox" className="chk" style={{ width: "auto" }} checked={useSap} onChange={(e) => setUseSap(e.target.checked)} />Buscar itens, solicitante, setor, data e tipo direto no SAP</label>

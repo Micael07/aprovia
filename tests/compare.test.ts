@@ -156,3 +156,20 @@ test("categoria casa palavra inteira", () => {
   assert.equal(classifyItemCategory("", "Pneu 295/80 R22.5"), "Peças e Veículos");
   assert.equal(classifyItemCategory("", "Cimento CP-II 50 kg"), "Construção Civil");
 });
+
+import { parseScSheet } from "../src/lib/parse-sheet";
+test("planilha SC/data/item/quantidade/unidade agrupa itens por SC", () => {
+  const r = parseScSheet([
+    ["SC", "Data", "Item", "Quantidade", "Unidade de Medida"],
+    ["40851", "01/12/2026", "Papel A4", "40", "UN"],
+    ["40851", "01/12/2026", "Caneta azul", "100", "UN"],
+    ["40852", "2026-12-02", "Cabo 10mm", "200,5", "M"],
+    ["", "", "", "", ""],
+  ])!;
+  assert.equal(r.requests.length, 2);
+  assert.equal(r.requests[0].items.length, 2);
+  assert.equal(r.requests[0].requestDate, "2026-12-01");
+  assert.equal(r.requests[1].items[0].qty, 200.5);
+  assert.equal(r.requests[1].items[0].unit, "m");
+  assert.equal(parseScSheet([["foo", "bar"]]), null);
+});
